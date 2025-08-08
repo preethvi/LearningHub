@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EduLearn Platform - Improved</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #fff;
+      --card-bg: #f9f9f9;
+      --nav-bg: #f1f1f1;
+      --primary: #4267b2;
+      --accent: #ffab00;
+      --grey: #bbb;
+    }
+    body.dark {
+      --bg: #191c24;
+      --nav-bg: #252830;
+      --card-bg: #23262e;
+      --primary: #64a5fa;
+      --accent: #ffc857;
+      --grey: #444a58;
+      color: #eee;
+    }
+    body {background:var(--bg);color:#222;transition:background .3s;}
+    body.dark {color:#eee;}
+    nav {
+      position: sticky; top: 0;
+      background: var(--nav-bg); display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.5rem; height: 64px; z-index:99; border-bottom:1px solid #e0e0e0; width: 97%;
+    }
+    .logo { font-weight: 900; font-size:1.95em; color:var(--primary); color: #ffcc00;}
+    .search-bar {flex:1;margin:0 1.2rem;}
+    .search-bar input {
+      width: 100%; padding: .6em .9em; border-radius: 7px; border:1px solid var(--grey);outline: none;
+      font-size: 1em; 
+    }
+    .dropdown select {padding:.5em; border-radius:4px; border:1px solid var(--grey);font-size:1em;}
+    .nav-actions {display:flex;align-items:center;gap:1.1em;}
+    .btn {background:var(--primary);color:#fff;border:none;padding:.45em 1.1em;border-radius:20px; font-size:1em;cursor:pointer;transition: background .2s;}
+    .btn:active {background:#274e91;}
+    .user-name {font-weight: bold; color: var(--primary);}
+    .cart {position:relative; cursor:pointer;font-size:1.35em;}
+    .cart-count {position:absolute;top:-8px;right:-10px; background:#e53935;color:#fff;border-radius:50%;padding:.1em .55em;font-size:.85em;}
+    .dark-mode-toggle {
+      background: none; border: 1.5px solid var(--primary);
+      color: var(--primary); border-radius:50%; font-size:1.15em; padding: .42em .5em; cursor:pointer;}
+    .dark-mode-toggle.active { background: var(--primary); color: #fff;}
+    .container {display:flex;gap:2.2rem;max-width:1250px;margin:2rem auto 0;}
+    .filters {
+      min-width: 240px; background: var(--card-bg);
+      border-radius: 14px; padding: 1.3rem 1.2rem; box-shadow: 0 2px 12px #c2c2c233;
+      font-size: 1.07em; height: fit-content; margin-top: 14px; height: 260vh; width: 20%; background-color: #457b9d;
+    }
+    .filters h3 { margin:0 0 0.6em 0; font-size:1.13em; color:var(--primary);color:#ffcc00;}
+    .filter-group+ .filter-group { margin-top:1.2em;color:#ffff}
+    .filter-label { font-weight: 550; color:var(--primary);color: #ffff;}
+    .filters select, .filters .pricing-group label {
+      display:block; margin:.5em 0 .5em 0;
+    }
+    .filters select {
+      padding:.5em .6em; border-radius:7px; width:100%;
+      outline:none; border:1px solid var(--grey);}
+    .pricing-group {display:flex; gap:1.3em;}
+    .pricing-group label {font-weight: normal;}
+    .filters {box-shadow:0 2px 14px #0001;}
+    .why-learn-card {
+      /* Offer section styles */
+      margin-bottom:2em;
+      background:linear-gradient(95deg, var(--primary) 80%, var(--accent) 110%);
+      color: #fff;
+      border-radius: 15px;
+      padding: 2em 2.2em 1.3em 2em;
+      box-shadow: 0 2px 20px #4267b23c, 0 3px 30px #2222;
+      position:relative;
+    }
+    .why-learn-card h2 {
+      margin-top:0; font-size:1.7em; color:#fff; letter-spacing:-1px; margin-bottom: .3em;
+      text-shadow: 0 2px 12px #0002;
+    }
+    .why-learn-list {
+      list-style:none;padding-left:0;margin:0;display: flex; flex-wrap: wrap; gap:1.7em 2em;
+    }
+    .why-learn-list li {
+      font-size:1.11em;
+      position:relative;
+      padding-left:1.5em;
+      margin-bottom:.7em;
+      flex:1 0 250px;
+      min-width:180px;
+      font-weight:500;
+    }
+    .why-learn-list li:before {
+      content:"✔️";
+      position:absolute;left:0;top:0;
+      font-size:1em;
+      margin-right:.6em;
+    }
+    .why-learn-badge {
+      background: rgba(255,255,255,0.23); 
+      color: #fff; 
+      font-weight: bold;
+      border-radius: 1em;
+      padding: .23em .95em;
+      display:inline-block;
+      position: absolute; top:1em; right:1.5em;
+      letter-spacing: .5px;
+      box-shadow: 0 3px 14px #0002;
+    }
+    .courses-list {
+      width:100%;
+      display:grid;gap:1.5rem;
+      grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
+    }
+    .course-card {
+      background:var(--card-bg); border-radius:13px; box-shadow:0 2px 10px #0001;
+      padding: 1em 1em 1.3em 1em; display:flex; flex-direction:column; gap:1em; min-height:400px;
+      position:relative; overflow: hidden; transition:box-shadow .22s;
+    }
+    .course-card:hover {box-shadow:0 7px 32px #4267b212;}
+    .video-thumb-wrap {position:relative;}
+    .video-thumb {width:100%; height:170px;object-fit:cover; border-radius:7px;}
+    .video-play-btn {
+      position: absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+      font-size:2.4em;color:#fff;background:rgba(55,55,55,0.44);padding:.17em .28em;border-radius:50%;border:none;cursor:pointer;transition:background 0.17s;
+    }
+    .video-play-btn:hover {background:rgba(66,103,178,0.9);}
+    .course-title {
+      font-weight: bold; font-size:1.13em; margin:0.14em 0 0.1em 0;
+      color: var(--primary);
+    }
+    .course-instructor {font-size:.98em; color: #888;}
+    .course-meta {display:flex;align-items:center;justify-content:space-between;}
+    .star-rating {color:var(--accent);letter-spacing:-2px;font-size:1.12em;}
+    .course-price {font-weight:600; color: var(--primary);}
+    .progress-bar-bg {
+      background: #dadada; border-radius: 1em;
+      height: .85em; width: 100%; margin-top: .71em;
+    }
+    .progress-bar-fill {
+      background: var(--primary); height: 100%; border-radius: 1em; transition:width .3s;
+    }
+    .progress-bar-text {font-size: .9em; color: #888;}
+    .enroll-btn {margin-top:auto;}
+    .modal-bg {
+      position:fixed; left:0; top:0; width:100vw;height:100vh;z-index:5000; background:rgba(20,24,33,0.7);
+      display:flex;align-items:center;justify-content:center;display:none;
+    }
+    .modal-bg.active {display:flex;}
+    .modal-card {
+      background:var(--card-bg);
+      border-radius:10px;
+      box-shadow:0 4px 30px #2227;
+      padding:2em; min-width:310px;min-height:110px; 
+      display:flex;flex-direction:column;gap:1em;position:relative;
+      max-width:97vw;
+    }
+    .modal-card input {padding:.5em; font-size:1em;border-radius:6px;border:1.1px solid var(--grey);width:95%;}
+    .close-modal {position:absolute; top:8px; right:13px; font-size:1.25em; color:var(--primary);background:none;border:none;cursor:pointer;}
+    @media (max-width:1150px) {
+      .why-learn-list {flex-direction:column;gap:.8em;}
+      .why-learn-list li {min-width:0;}
+    }
+    @media (max-width:860px) {
+      .container {flex-direction:column;gap:.9rem;}
+      .filters {min-width:unset;width:94vw;margin:0 auto .8em auto;}
+    }
+    @media (max-width:600px) {
+      nav {flex-direction:column; gap:.7em;height:auto;}
+      .search-bar {margin:.4em 0; width:100%;}
+      .container {padding:0 .2em; gap:.7em;}
+      .filters {padding:.8em .51em;}
+      .courses-list {gap:.9em;}
+      .course-card {padding:.9em .7em 1em .7em;}
+      .video-thumb {height:130px;}
+      .why-learn-card {padding:1.1em .7em .7em 1em;}
+    }
+    nav{
+        
+        padding: 20px;
+        background-color: #1d3557;
+        color: #ffffff;
+       
+    }
+    #categorySelect{
+        margin-left: 15px;
+        margin-right: 10px;
+    }
+    
+.hero {
+  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://source.unsplash.com/1600x900/?education,online') center/cover no-repeat;
+  color: #ffcc00;
+  padding: 100px 20px;
+  text-align: center;
+  background-color: #4d7cda;
+}
+
+.hero h1 {
+  font-size: 3rem;
+  margin-bottom: 20px;
+}
+
+.hero p {
+  font-size: 1.2rem;
+  margin-bottom: 30px;
+}
+
+.cta-button {
+  background-color: #ff6f61;
+  color: #fff;
+  padding: 15px 30px;
+  text-decoration: none;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+.cta-button:hover {
+  background-color: #ff3b2e;
+}
+.faq {
+  padding: 60px 20px;
+  background-color: #fff;
+}
+
+.faq h2 {
+  text-align: center;
+  font-size: 2.5rem;
+  margin-bottom: 40px;
+}
+
+.faq-item {
+  max-width: 800px;
+  margin: 0 auto 20px auto;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 10px;
+}
+
+.faq-item input {
+  display: none;
+}
+
+.faq-item label {
+  display: block;
+  font-weight: bold;
+  cursor: pointer;
+  position: relative;
+  padding: 10px 0;
+}
+
+.faq-item label::after {
+  content: '+';
+  position: absolute;
+  right: 0;
+  font-size: 1.5rem;
+  transition: transform 0.3s ease;
+}
+
+.faq-item input:checked + label::after {
+  transform: rotate(45deg);
+}
+
+.faq-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.faq-item input:checked ~ .faq-content {
+  max-height: 200px;
+  padding-top: 10px;
+}
+
+@media (max-width: 768px) {
+  .course-cards {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+/* Modal Styles Enhancements */
+.modal-card h3 {
+  font-size: 1.45em;
+  color: var(--primary);
+  margin-bottom: 14px;
+}
+
+.modal-card form label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--primary);
+  font-weight: 500;
+}
+.modal-card input[type="text"] {
+  padding: .5em;
+  width: 97%;
+  border-radius: 6px;
+  border: 1.2px solid var(--grey);
+  background: var(--card-bg);
+  margin-top: 4px;
+  font-size: 0.99em;
+  color: inherit;
+}
+.modal-card form button.btn {
+  margin-top: 10px;
+  width: 100%;
+}
+
+.enrolled-cart-action.btn {
+  margin-top: 8px;
+  min-width: 96px;
+  background: var(--accent);
+  color: #222;
+  font-weight: 600;
+}
+
+.modal-card .enrolled-course {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+.modal-card .enrolled-course:last-child {
+  border-bottom: none;
+}
+
+/* Responsive for mobile modals */
+@media (max-width: 700px) {
+  .modal-card h3 { font-size: 1.13em; }
+  .modal-card { padding: 1em .7em; min-width: 78vw; }
+  .modal-card form label { font-size: .96em; }
+}
+
+/* Payment form refinements */
+#paymentForm input[type="text"] {
+  font-family: inherit;
+  letter-spacing: .08em;
+  margin-bottom: 1em;
+  box-sizing: border-box;
+}
+.std{
+    margin-top: 95px;
+    
+
+text-align: center;
+margin-bottom:20px ;
+
+}
+.std h3{
+    color: #ffcc00;
+}
+.stds img{
+    
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    text-align: center;
+    margin-bottom: 20px;
+}
+.stds h1{
+    width: 100%;
+    height: 100%;
+    font-size: 500%;
+    text-align: center;
+    cursor: pointer;
+    margin-top: -2%;
+}
+body.dark .faq {
+  background-color: var(--card-bg);
+  color: #fff;
+}
+
+body.dark .faq h2 {
+  color: var(--accent);
+}
+
+body.dark .faq-item label {
+  color: var(--accent);
+}
+
+body.dark .faq-content {
+  color: #eee;
+  background-color: rgba(64,72,91,0.28);
+}
+
+/* Optional: Style the border in dark mode */
+body.dark .faq-item {
+  border-bottom: 1px solid var(--grey);
+}
+/* --- Grand Footer Styles --- */
+.grand-footer {
+    background-color: #1d3557;
+    color: #f4f4f4;
+    padding: 4rem 2rem 1rem;
+}
+
+.grand-footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    border-bottom: 1px solid #333;
+    padding-bottom: 2rem;
+}
+
+.footer-column {
+    margin-bottom: 1rem;
+}
+
+.footer-logo {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+}
+
+.footer-column h4 {
+    font-size: 1.2rem;
+    margin-bottom: 1.5rem;
+    color: var(--primary-color);
+}
+
+.footer-column ul {
+    list-style: none;
+}
+
+.footer-column li a {
+    color: #ccc;
+    line-height: 2;
+    transition: color 0.3s;
+}
+
+.footer-column li a:hover {
+    color: var(--primary-color);
+}
+
+.social-icons a {
+    color: #fff;
+    margin-right: 1rem;
+    font-size: 1.2rem;
+    transition: color 0.3s;
+}
+
+.social-icons a:hover {
+    color: var(--primary-color);
+}
+
+.footer-newsletter input {
+    width: 100%;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    border: none;
+    border-radius: 5px;
+    background-color: #333;
+    color: #fff;
+}
+
+.footer-newsletter button {
+    width: 100%;
+    padding: 0.75rem;
+    border: none;
+    border-radius: 5px;
+    background-color: var(--primary-color);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.footer-newsletter button:hover {
+    background-color: #0056b3;
+}
+
+.footer-bottom {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+    padding-top: 1rem;
+    font-size: 0.9rem;
+    color: #999;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.footer-bottom p {
+    margin: 0.5rem 0;
+}
+
+.footer-bottom a {
+    color: #999;
+}
+
+/* Dark mode compatibility */
+body.dark-mode .grand-footer {
+    background-color: #121212;
+}
+
+body.dark-mode .footer-newsletter input {
+    background-color: #2c2c2c;
+}
+
+/* --- Responsive Design --- */
+@media (max-width: 768px) {
+    .grand-footer-container {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    
+    .footer-column {
+        margin-bottom: 2rem;
+    }
+
+    .social-icons {
+        margin-top: 1rem;
+    }
+
+    .footer-newsletter {
+        margin-top: 1.5rem;
+    }
+}
+
+</style>
+</head>
+<body>
+  <nav>
+    <div class="logo">🧠LearningHub 🎓</div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search for courses..."/>
+    </div>
+    <div class="dropdown">
+      <select id="categorySelect">
+        <option value="">All Categories</option>
+        <option value="Tech">Tech</option>
+        <option value="Design">Design</option>
+        <option value="Business">Business</option>
+      </select>
+    </div>
+    <div class="nav-actions">
+      <button class="dark-mode-toggle" id="darkModeBtn">🌙</button>
+      <span id="navUser"></span>
+      <button class="btn" id="loginBtn">Login/Register</button>
+      <div class="cart" title="Cart">
+        🛒<span class="cart-count" id="cartCount">0</span>
+      </div>
+    </div>
+  </nav>
+  <div class="container">
+    <aside class="filters">
+      <h3>Filter Courses</h3>
+      <br> <br>
+      <div class="filter-group">
+        <label class="filter-label" for="levelSelect">Level</label> <br> <br>
+        <select id="levelSelect">
+          <option value="">All Levels</option>
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate">Intermediate</option>
+          <option value="Advanced">Advanced</option>
+        </select>
+      </div>
+      <br> <br>
+      <div class="filter-group">
+        <span class="filter-label">Pricing</span> <br> <br>
+        <div class="pricing-group">
+          <label><input type="checkbox" value="Free" class="pricingFilter" checked> Free</label> <br> <br>  <br> <br></div><div>
+
+          <label><input type="checkbox" value="Paid" class="pricingFilter" checked> Paid</label>
+        </div>
+       <div class="std">
+        <h3>🎓 Trusted by Thousands of  <br> Learners</h3>
+        <br> <br>
+        <div class="stds">
+            <img src="img/stu-1.jpg" alt="">
+            <img src="img/stu-2.jpg" alt="">
+       <img src="img/stu-3.jpg" alt="">
+       <img src="img/stu-4.jpg" alt="">
+       <!-- <img src="img/plus.png" alt=""> -->
+        <h1>+</h1>
+    </div>
+       </div>
+        
+      </div>
+    </aside>
+    
+    <main style="width:100%;">
+          <!-- Hero Section -->
+  <!-- <header class="hero">
+    <div class="hero-content">
+      <h1>Elevate Your Skills Online</h1>
+      <p>Join thousands of learners and advance your career with our expert-led courses.</p>
+      <a href="#" class="cta-button">Welcome</a>
+    </div>
+  </header>
+  <br><br>
+      -->
+      <div class="courses-list" id="coursesList">
+        <!-- Dynamically inserted by JS -->
+         
+      </div><div class="two"></div>
+       <!-- Why Learn Here Offer Section -->
+      <section class="why-learn-card">
+        <span class="why-learn-badge">Why Learn Here?</span>
+        <h2>India's No.1 Career Launchpad!</h2>
+        <ul class="why-learn-list">
+          <li>100% Placement Guarantee for select programs</li>
+          <li>Industry-expert Instructors and Mentorship</li>
+          <li>Project-based Learning &amp; Hands-on Practice</li>
+          <li>Globally Recognized Certificates</li>
+          <li>Personalized Career Support &amp; Mock Interviews</li>
+          <li>Resume Building, LinkedIn & GitHub Reviews</li>
+          <li>Trending Tech &amp; Job-ready Curriculum</li>
+          <li>Affordable &amp; Flexible Payment Options</li>
+        </ul>
+      </section>
+     
+    </div>
+</section>
+    </main></div>
+     <!-- FAQ Section -->
+  <section class="faq">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <input type="checkbox" id="faq1" />
+      <label for="faq1">What is the duration of each course?</label>
+      <div class="faq-content">
+        <p>Each course varies in length, typically ranging from 4 to 12 weeks, depending on the subject matter.</p>
+      </div>
+    </div>
+    <div class="faq-item">
+      <input type="checkbox" id="faq2" />
+      <label for="faq2">Do I receive a certificate upon completion?</label>
+      <div class="faq-content">
+        <p>Yes, upon successful completion of a course, you will receive a certificate that you can share with employers and on your professional profiles.</p>
+      </div>
+    </div>
+    <div class="faq-item">
+      <input type="checkbox" id="faq3" />
+      <label for="faq3">Are there any prerequisites?</label>
+      <div class="faq-content">
+        p>Most courses are designed for beginners, but some advanced courses may require prior knowledge or experience in the subject area.</p>
+      </div>
+  </div>
+  <!-- Modal for Login/Register, Enroll, Video Player -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal-card" id="modalCard">
+      
+      <!-- Dynamic Content -->
+    </div>
+  </div>
+  <!-- footer -->
+ <footer class="grand-footer">
+    <div class="grand-footer-container">
+        <div class="footer-column footer-brand">
+            <h3 class="footer-logo">🎓 LearningHub</h3>
+            <p>Empowering learners for a brighter future. Join our community and start your learning journey today.</p>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="courses.html">Courses</a></li>
+                <li><a href="community.html">Community</a></li>
+                <li><a href="#">About Us</a></li>
+                <li><a href="#">Contact Us</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h4>Categories</h4>
+            <ul>
+                <li><a href="#">Tech</a></li>
+                <li><a href="#">Design</a></li>
+                <li><a href="#">Marketing</a></li>
+                <li><a href="#">Business</a></li>
+                <li><a href="#">Health & Fitness</a></li>
+            </ul>
+        </div>
+        <div class="footer-column footer-newsletter">
+            <h4>Stay Updated</h4>
+            <p>Subscribe to our newsletter for the latest courses and news.</p>
+            <form action="#">
+                <input type="email" placeholder="Your email address" required>
+                <button type="submit">Subscribe</button>
+            </form>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2025 LearningHub. All rights reserved.</p>
+        <p>
+            <a href="#">Terms of Service</a> | 
+            <a href="#">Privacy Policy</a>
+        </p>
+    </div>
+</footer>
+  <script>
+    // Dummy Course Data (use short mp4s for demo videos if you want real play)
+    const courses = [
+      {
+        id: 1,
+        title: "Modern JavaScript Bootcamp",
+        instructor: "Lisa Johnson",
+        price: 199,
+        isFree: false,
+        level: "Beginner",
+        category: "Tech",
+        rating: 4.5,
+        video: "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4",
+        image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=400&q=80",
+        progress: 20
+      },
+      {
+        id: 2,
+        title: "UI/UX Design Fundamentals",
+        instructor: "Mohit Agarwal",
+        price: 0,
+        isFree: true,
+        level: "Beginner",
+        category: "Design",
+        rating: 4.9,
+       video: "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4",
+        image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80",
+        progress: 50
+      },
+      {
+        id: 3,
+        title: "Business Analytics Essentials",
+        instructor: "Jane Smith",
+        price: 299,
+        isFree: false,
+        level: "Intermediate",
+        category: "Business",
+        rating: 4.2,
+        video: "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4",
+        image: "https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?auto=format&fit=crop&w=400&q=80",
+        progress: 100
+      },
+      {
+        id: 4,
+        title: "Python for Everybody",
+        instructor: "John Doe",
+        price: 0,
+        isFree: true,
+        level: "Beginner",
+        category: "Tech",
+        rating: 4.8,
+        video: "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4",
+        image: "https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=400&q=80",
+        progress: 60
+      },
+      {
+        id: 5,
+        title: "Advanced Graphic Design",
+        instructor: "Emily Carter",
+        price: 249,
+        isFree: false,
+        level: "Advanced",
+        category: "Design",
+        rating: 4.6,
+        video: "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4",
+        image: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=400&q=80",
+        progress: 80
+      },
+      {
+        id: 6,
+        title: "Advanced Java Course",
+        instructor: "Emily Carter",
+        price: 269,
+        isFree: false,
+        level: "Advanced",
+        category: "Tech",
+        rating: 4.6,
+        video: "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4",
+        image: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxMSEhUSEBIVFRUXFRYVFRUVFREQFxUVFRUXFhUVFRUYHSggGBolGxUVITEiJSkrLi4uFx8zODMtNygtLisBCgoKDg0OGxAQGi0lHyUtLS0tLS0tLSstLS0tLS0tLS0tLS4rLS0tKy0tLS0tLS0tLS0tLS0tLS0tLSstLS0tLf/AABEIALcBEwMBIgACEQEDEQH/xAAcAAACAgMBAQAAAAAAAAAAAAAEBQMGAAEHAgj/xABOEAACAAQEAwQFBwcICQUBAAABAgADBBEFEiExIkFRBhNhcQcjMoGxFCRCUnKRoTNic5KywdEVNFRjdIKz8AgXQ0RTZKLD4UVWg5PTFv/EABoBAAMAAwEAAAAAAAAAAAAAAAIDBAABBgX/xAAxEQACAgEDAgMGBgIDAAAAAAAAAQIRAxIhMQQyIkFRE2FxgdHwQpGxweHxI6EFFEP/2gAMAwEAAhEDEQA/AOKkRkbjIw2bAj0ojQj2BGBJGQ87UredKA/otL/gJCXLfQQ/7UAd6mv+60vv9Qu0C3uh8I2mL6L2VX/mZfnsRE2LJ87m6XtM157kCBaOZxKP61D+ME4tMtUTf0l7eI2ja5HWvZfNfow3Aqgqyh3svdtoWMv2rtmuBc6m1hqdhaHMvRsrGzBMpDMVAS63Vgm2mUCUl2N9TqYQYOyM6qyg6EszMFuV9lb20XbQanYRYqe4OYlgFQgnMsvLmYWBGokg666va/XSmHB52eVy+RG0sXJKi/eANwWbKszKoYjSQtgAAOLTNFz9E9M8oz2cZcwl5V+na7m6p9FdRqdYpFVTMSBnATvBkRcyFrzOMy0OpObMMz9ABaLL6PKmz1JJvohJLkX4pls7c9xoOsZPgs6SDbq/v7+hWO2zWqJuV73nTSQpJsSQLM+xNtLDYecVu55Hp4Q77X1JeqmAPnVXawC5FBJuwVf3nU2hc9JlsZxyggEKLFiCNDbp5waCctK3BPLU3j6C7ItaipyT/sxpzjgSVbBcq2Xqban3x3Hsnc0kgDX1YjJK0aUnTsoWMVXzmeFFuP3woxCX6ssd4tEvBg86oeY1uI5RzML8doQso30ixNaaCeSHs3RVRN0FxAdQ4Yx5mTveIhlHWFt3sRSk2by2MNqNoSltYb0kMxcg8DQTOGE+IGGmXSFlWIoy8GSaFJEbAiXJEcRgWaEuGNAtjAAeDqFoyNWLk9i14ZtBtQdIW4dM0gqomaRekQtiHEjCNjrDjEWhGzaxFl7irGvCOKKLDRHSK3QtFgozpFODgnzrxDIGNR4EZDhGk5daN2jYEbtHNnu0aAiVFjwBEyiNNjIo9aXhr2obNOToKem/wEhWV+EH404MwE/8GSP1ZSiF/iXzKEvA/l+4DS/lU/SJt9oQRjB+cTftmIKT8on6RP2hE+LH18231z8YZ5mv/J/H9mF4LKIdSkwK5B5qMqfSJY7Ei4AHFrFpph6xQoYWRyqhE4fZswlMbS/pesmEkXOm0U/B6sSZmc5jwsBlyg3ItuQcvmNekMM82cRL9kH2ZaLdmB1N+bXsLknpD4vYjnC5W+BjXYmi3UHMxcsVTjBIckCZOPFN00AXYeMEdlHN5pdsgGXQ3BGhNlX6I1ELaXDmBW1swzA2IOVmDBBMb2VF8twOV4n7PUs1jOLLppmZiEXQm9mO/u6wfJZ0s4wnafzAJ1XldgqgFphLPubFvZHQafjC6dKYka5rgai5301J8Yt64Iqgu4DA85h7mUp1vcnV7XGo000gOqraddSgmTMqhVQKkpVFzoOZPjrDKEZOoTk9Mb+/vkiTBZEgFqqYHfT1Uo57E7ZmGkdjwKsAppQUKgyDhFiQOl44DVz3fM9sqsQSBoNBYecdp7Kj5pI/RrG6TQqN1cnuKsHYzKmouPp7wB6QVAkWG8bwysy1FR9uE/bSqLyzD9Ib9xTFljLrHhVEbSUzDQR5aRlOpgboTLIuLImTWHWGydoBDgDSDaSphmJpSEyyNrYcMgAhHWuBDGZU6WhFiD6w7PKog41J8grPHgtHi8ajzJZBqiewYNlBpblHBDKxUg8iDYiApEou6oN2ZVHmxAHxi1du5SriD5eaSy32soHwAhcM/wDmUPVN/lX1GPFeNy9Gl+dktBMgqe+kL6EwXObSPch2nmS2kJsQO8JzvDavMKOcQ5eSyHaOKCLBRbRX6CLFQjSKsHaSZ+4OEZG7RuHCTmAEesse1WPYSOZs96iJVidRGKkS5YFsbFEceq57sCfqr+CgRhWPNQLn3D4CMXITdRo8U3tr9pfiImrtZjn84/GPVNJ4Q39Yo/An90ZPW7MfE/GGLk1vpoaYThvCJxewsdiFC3uB3kxtBtstzryhskvIFuLAui3GaWsxVBN3H5SaS1zpYbQDQVihJKk2ZASDmzEC7fXskv3am+8beufcWW5BZhmGaw19c92tf6v4xQqSPOeuUtxjW1agy11zLlOWYLIgJOXLTruQNeI9PKCqXHVDMRLzMLBXmjvSmVAVMuSOFdvxiulTa6k66k6oDcm95jcTRJT1aKCDqAdFl8IOnNzxQSGxS8keMT72bMY1Ew3vfiJN730VRsdIiqUSXxBNgLd5uxvyX3xrPNmM3dKQNbkaiwFzxH3+MafDgswrUzghABvYzSb8tOf8YNGSnTpv5L6IEqKvMCCSdRl5AczpHbeyqE0sjT/Zr8I41Kq5Motll94NlL6W01JA53jsWCVzvTyj7IyLoPKDS2Acq2SpFQSQRUzs2gLxF2vEtZOmpg3BKczKifmP0+cRdu6cLIinyoGUm6TZQFryFsBAc6cWOsSqNIGeJp8GRhFO0jzeDqAwDBtFGsXIbGd9IU1p1hmW0hVVnWKMz2AiCxkekUkgAEkmwABJJOwAG5jonZvsbLp0+VYgVGUZhLYjJL6GZ9ZvDbzO3jdT1MMEblz5LzZVhwSyuo/N+gH2IwASgcQrOCXLUvLVtzp+UI/BRuTY9IrFdiBqKiZObQu5Nui7KvuAAhz2o7QzcRmiRTIxlA8CAHNMI+m45AchsNz4eW7Oy6QBq6dZzqtPJys5+250Ue7yJhHSycMntM3fLiK3aXp9XwOzRUo6MfauX6v74NUZgia2kQLNDG6oEHJQWb72bUn/ADYR6do6nHLwbnhZF4xbXGFQ3hlXGFq7xDk5K1wOsPG0WOhGkV3D+UWehXSLMPaR5+4KAjImCRkNEnMpaxMEjctYnCRy7OiSIFWCKenzG0aCwUZTKocG3KBY2B6xWk7tJW3FmIAvfQ5Tm03uIVzl19w+EPMZlWl09/qzPf60wtmSjrYE2ALEAmw0FyeQuR98Fj4CychNJIPyYHb5yu/6NokwTDBOntLckAIz6bm1iBc7XvEspwKUEa/OlHl6o6Xhr2JQfLGLELalY7ZvopYWP74Z5M1GrRW5aKJSMw1O5CsSdSdGbhGnS8E06TX1lS9NgzG9gOYLbctR4QNLqphIYnMctgWswGm4B0ETmZnF501t7ZQM3T3AaD7oeiKUX5/X/RqdSKpHfTgb3zCWe9YeZ9m9+hMSGol2IkyddLs57w6WNwNgNPxgd3li2VCd9WO/uET/ACtwCBZRsAotyP7hDImNN/dfoR4hWz5ntuQt9ACEXpsPCASi2uxJPh4eJiWpl3JsbnpHjLspH36W06QxIykuDwrhQOHfe+p8I7H2fa9NJt9RfhHH7jhHIjXSOvdm2+bytPoL8IdFbE+ViTs9Oyzqj7ZgXt1NLSrRmFzD38/7ZgTtix7uH1tYq/EValpuGF1TKsYsFDLJl3tyhBWscxELyxSghsZW2DQVStAsTyDE2PkYw8vpC6edYKZtICmGGZHsCjpPo7wBJUoVs4DMwZkJ2lyxcFx4kAm/TzMVXtJjk3EJ6y5d+7zhZMvUAkmwd/E/gPfe3YZWd/gsxZfty5DymUb8C9PFLH3xRux09Uradn27y1/F1KKfvYRzPTpyyZc095RtJelLy+J6uZpQx4o7RdN+8u2ImXg9IFkgNUTeHvCNSQOJz+at9F6keMc675ncu7FmY3ZibknqTHT/AEl4M06Qs6WLtJzEgbmW1s9vEWB8gY5ZT7iKf+GcZw9pzJt2/P8AoV/yCcZ6PwrgfUp0idzEFLtEzx1MO08OfeKq6AF3g+ugBN4jnyVLge4dyi1UI0EVbDuUWqh2EWYu0hz9weBG4wRkGKOcykgkJG5MuChKjl2zpUgPLDCoX1K+Y+EDmXB09fVL5j4GMCRL2ol2Sm+xN/xWgihlZaXEh/y9F+M+WYi7TDhkfYmf4rQ4rKYJJxFV/omGnTXUtJJ+MNhwakyq0w+aLfb5Yv3d0YtXZekX5blW5JoVfYAaypROp15wow+h+YF2UE/KeG5IAIlEahdQdNL6dY6J2apwKt2GQKcOl2CovKUn0hc7MNL/AHw5LYU5qLORpRM50GWw2BMwnhzW03OogXJpy++/wiwNT3TMrFwSAPVzCM44RZ2IvsOVhYaaQOKCUPdqwmTES+rLaygndT+HWG6RH/YglsJzpYjp5czE/f76A66E3PLTfSGZVBcIsv2brZJs+7EkBLnne3LnHuuog+Vys0gDj4Fl2AXkSddesHFC31CvdCOedWGbQnYac77RAco2vfl/GHNd3Msg9ySTrZphOhGhIUaX335bCBf5UytmSTKHCFAIL23uRc76waB9pJq1H9BfLBIACknwvt5R2HAJLCnlXFuBfhHLJ2LzWtYhRtwqBpa2/vjqnZtCZEr7C/CHQ4YjK5/iX7lZwqSe+nHkXMDdsJXqoa0K+sm2P0zAnatB3WsUtCFN6kKMKt3B8oqFf7Zi5YWg7g+UU7EPbMKz9iKML8TBImlRFEssxJjKGSMYGaLN2b7F1uIa00n1d7GbMPdywRuAx1Yj80GJ8Z7PUFC7SqqtmT566PJpJSqsthuHnzTb3BSR0jMk1wYkJ+y+PPRzs4GZG4ZqfWXqPzhc2945xvtNhqS3E2nOannXaUw0yn6Uo9GU8uhHQwrqWQsTKVlXkHdZre9lRAf1YxapgjS78DEMVOozLsw6Na4uNwYgeL/J7SPPD9/8r+ByyeDQ/l7v7Ou9g+0Bq5JWZ+VlZVc/XBByv5mxv4g9Y5li8lEqpySrZFmuFtsADsPAbe6JsF7QCkkTRJPr51lLHQSkW9iPrOSx8Bp5QDhtHNmn1UqZN1/2aTJpv/dB1hHQ9L7HqJzW0Xwv1/gf1Of2mKEXu1yNqbaJmiWhQSZmWpku2XRpRYyGDaEBzlJGnLQ+Ii79m8Jw7E80hJUykqApZCJr1COBubTOlxddNNjvbotemFtbHjONzOXV0ALvDntJh700+ZImgB5bFWtsdiCPAggjzhMu8TSe5Sh7h52i0ULaRVaA7RZKJtIuw9pDn7hsGjIHDRkMoSV6RTwWKfSGtJhx6Qd/JhttHHOZ1yxlVeTBM+X6tfMfCD6mitEdVKsg84bGVguNAuNC4l35Bv2zFiqpZWTX6k/NcP20/wCCRf3RXMWU2Tyb9ow2rZvqq+53p8PH3NKiiAmYmlTXWk0JHzrqNilouvZ+tUVN3m6/IEDAvNt+Qk2JQD7Wo6mOfD+bi39I/wC3FrwiZL7/AFCl/kiAjLMJt3Eq2oIFtLWimKslyukVpp8ozAb2QA2yq0wEqLnMs1r6knptExrVzDKbdLJKljNbRtAdLFvvETTaTMpVJQBIYjLKmA+IuWPQa+Mef5FIsCs255CXbQAAi99Nwbw1Ij1Y63AHqZhAvMa4INix3zEXUAWFrjX7ojqGub3B6G8w66W3N+UGNhc0TMqymIY8DEWuAcxG9ra/hEc3D5yrmaVlFgdRYC9gLa9bffDIoPXDyoUVL3Ziep6RE7GDpuHTS7AISQdR0BJtG1wWey5klFhcrcWOo3G8DQTywXLX5iwn4x17s8fUSvsL8I5LUU7I2VxZgdQeUdYwA+olfYX4Q7F5iM8k0mivYW3rp32zAva9/VxNh5tOnfbMC9q9ZYip9ohPxozCR83PlFMxH2zF3whPm58opeIyznOkJz9iG4WtbAYkWM7o9IlSQYlgilyRZOzHpFr6BBKkTEeULlZc1M6rcknKQQw1JNr2ixTvSXMqkadU4LS1Ky7Z5rSyypcgAF3RgpJI0vzjnDUpjpPY3t7SyqIYdiNF3kgX4pYRs12z3my2I4gbHMDfQaaQrJDzSMjkXqLv9YNB/wC36L9ZP/xjR9IdEPYwCgB/OEt/+zFiSn7KTfryieRavS1/MlfujbYR2VXU1BPh3tWfgLwivcMTK3/rWmppTYfh8j7Mgn7rFRC6v9I+J1PA9WyIdCkkLIFumZBn/wCqLmMS7KSNUp2nHoZdVNuf/mIH7or/AGt7XYbVIJdLhYlFb5JwaXTMnh3coEOPBjB4+7gyXBX6baOj+iTCG75q6ZwSJKOA7cKs7Czan6KrmuepHjak4C1MvHUrNm29mShWUrfpJpJZR4Kt/EQy7Q9qp9UglcMqQuiU8oZJYA2zfWPnp4CPSkpShpX5kdpTtiPt9iq1ddUVKDhmOMt9LqiLKU25XCA++K0u8HV0ALE8lVIfyOqAxYKJtIrtCYeUbRfg4Is/I0zRkQhoyHUIL7hdCDbSHy4OCNoUYTVAWiwDFFAjiKOvbfkVnFcD3sIr1Zhj2Asd4tOKY4Be0Vyrx5+RtG8eq9hsqrxCzF8OJUaNorHf87y8YyulN3dXodZNGOf0TL/hG63H51l9YdjfbqY9zcbdpVSc20un+/MoP+fGPQhrfkRT0LzK3Kpn7pRl/wBv0v8AQEMJCuKhjb/dlXYcpaDp4R6w/EmYICTfvhtbmovEvy5hUTeLQSwNR4DpFWOM9iXJKFtFfo5c5Dnl2vl5iW2huNm56QcKqqW5KoSNLlJRtfwGhOg1+6IcPrJ+dTKCsxDcJyNYDQ3DaDwg011SvE9KjaEfkxbqScm9rb8tYyOsRkWK/IilTqmWWYopzatmQMPaLHy3g2XWVExWDylJPVL6Hp084BGPZhY06kbnKZo0JJ5HTewhrgeKIQ57txxDZzwgDRRffzMUYrbJ8sYpXp3+/eLaiumqcxkybLcKGlkkhiRr9Y6E6/vjJuJVAIUSpItYWFlBvY2tfwF4zEccRiVHeLYkG5Dgm4ynzGv3xJOxGncLec2ewuWlr7RUX92hHvEGluKlGFK4f6YqqcRLe1JlbjZQNvEb/wDiOn4JXgypd5SjhG2ltI5rNlymmWSeMlySxUrboAL3MXigmhUVVYMAosw0vpB403dg5PZbKK/UXUFYDMmgoPbOvOBu0tQol+zC+RX5Zkz7ZgfH67Mlood6bFrDDWPsFmqKcm3KKXidQveHSLPhT/Nz5RR8SfjMJzNqKG4cUXNm5k5YllTBCwmOt+iLsJR1kn5TVOJzBmHycNlEvKbAzQDmYncDaxG8Se0UVbK1hXCObmaCbDU9Bqfuix+jz+T2q7YmQJeU5M5Kyu8uNJp5C199OsWztf2dx1GZaJJaU1z3cugMunIS5y575XLWtexIvtHNa7s1iKsTOo6ssdWYyZ0y56lwDc++AllUkaWCnZ1qu9C0ideZS1rKrEsoMuXOUAm9lKFbgcoWn0EzP6elv7O3w72OX0suukX7pauTzPdrUSfvy2g5cdxVtBUV58nqv3QpuXqNUUvI6jR+gqnXWorZrW3yJLkj72zWEc97a9mKahnBaWvlVAJsZYOabL+2yAofeVO2h1MJqmnxGo0mpXTvB1qp3lo14Iw/sbiDnhoKn+9JeX+2BG8b8Vtm5cHum2iV4sVP2CrVXNULKpl+tPnSpY/6STEOIyaWTJaTLmCqnuyesRWSXJCk3WWTxTWa9r2At4iPThki40tyKcXqtlOrhACjWHGLUjynMuapVxbMp0IuAwBHI2I05QsVNYnkrZQuBnRCHFLCmkEN6WLen4Iuoe4ZeNR5jIeIHdHihHODHxc23imSKmCflOkcc8Z1yyDKqriTvC+bUQHNnxG7xRjxi55LDJzZsg20PQfSPWJAxWRU3N7iUNd+GaBrC6fOtbwv8THo1RaTNHgn7YO3u+EVwiiScmesFe82Sovcz028xBVS5FXOU8kI+4D+ELuzjXqqcf18v9oQdWzD8vqCOXeD7j/4h+PhfEnycv4AOBy274XUm6t9FH5cg5APuN+kOJSBTxBVGVvaWdSC9xuUJBO+2nXcQFgtUJpElg1sp0UAnh1O9t76gQ2JCFcgVCVto70xFst1CzLqb6aA8tYJQ22Is83rpoFly8pDS84ObKDLnS53CXtlCNxaja/vizdiS9Qk4TdQrKBdADoTbUeUVSsd1JLS2KZxZjLTMeLi9Ylr3a/mOcWjsaBL73u5itmYHhYow0O6nzhkFvsKnJabl9/MpHaK3fuBlNnbVBlGp9m1htb8YVsPGLD2sDsxbjYB3GqoApuBYMvtbc9oTTZSg63sFF7db2Ma07lWHItCBivlv1i/YU57tPsj4Rz9vDrFyw+dZF1+iPhDsC5B6nhCCpmWd/tGBquZdYysmcTH84xA0y4jUp8oZGK2Zb8L/mx8oo2JflDF6ww/Nj5RRcS9sxvP2oV0/ewSJZbEHMpII2IJUjyI1iKLB2S7LVGIzGlU3d5kTOxmMUFrhRqAdbnpEkWlbZWQUva2vlG8uuqRbl3011/VYlfwi2UHbyuIGXHZaN9SppGAv0MxJLi3jcRR8dwmZST5lNPAEyWQGynMuqhgQeYIYH3wvMJmk+AkzskrtjivLF8Gbxaasv8AaRYk/wD67GD/AOpYIPH5TI/jHFo0RCdIVnZXx3GH3x7CJY/NqKX98pvjAdTMnP8AzrtVKA5inaY9/C0krf7o5NEkuDhHc02dPly8FU55tXW1j87SzKDeZmgN+Mep/bCVJBGGUcumNrd+/r54B+qzXyfeYolM0EM+kehGCre2Ty52B62aWYsxLMSSzEliSTckk6kk84HlrrHqoeIpczWAfIQ0phDWmhTTNDKneLcHBD1C3DLxkR54yH0IsSSpsEibCyU8EB45fSdLqJnmRhbQQOzRNMbhHnD8cRcpHqtfiMQB+B/HL8Y9Vp4j5wLn0b3fGH1TFXaDuz7/ADqn/Ty/2hBpm3rKg35zvwYwrweoVJ8p3NlSYrmwvopBOkGI4aonMNm71gdgVJJB+ENxLj4icj3fwNYXYkCXLzTADowDoRzOXfQdOkPKdbNZWBspXKhzniIsO5qPZGmoH7orGEzVSYDMsFsRdkMwXt0BBHmNRFmolWYBYh7I1hZ6pVFxc92bOnLmT05xkVZJ1Kp+4jzKDYWVu8BIXvJM0Xe4JltwXsb3+j7od9hpedZxZb6jVh1Lcxvz1tvCCqorjNxLdxxK4mAcdheUeNTawA8ADFp7A4gCJvAoOZbmX6smwI1Q6X/jDIWmJdOLKp2hmoJvq2AKli3EXU5iAVHQ2BuIUz2tYqLjKL3sw36/fDDtCMztmKhg8wgZAhKjUZ2G5ttp8YTJNKm46ecZq3KcMfAqNTlsSB9YxYaSbwqPAfCK68wnU66w4p3Fhy0EN6d7szOnpQqrW1PmYHB0iWs3PnEKbQiXI+PBd8M/mx8oouI+2Yv2GSvmpPhFCxIesMO6jtRP0/cwSOr/AOj4fnlR/Zx/irHKI6t/o+D55Uf2cfjMX+EQT7GWLkQ+kvD5tRjtTIkIXmO8oIgKgkillE6kgDQE6nlDGj9CWIOt5kymlG3sl5kw+RyrYe4mFXpPrnk43UzpLlHR5RVxoVIp5QuPxiGiwTHKy06Wta99Q7znlX53UzHXTy0hTukEDdruwFbhyiZUIjSicveymLoGOwa4BW/iLeMe09Hla1D/ACindPJ7szbK7GYEF8xK5bXFjcX5GOyYtTVB7OTUxFSZ60j95mKuc0slpbMwJBbhQ3vvCj0BYmJ9FPopmvdOTlPOTUAkjx4xN/WELtm6OE08kuyoguzMqqOrMQAPvIi0dq+wdXhqy2qTKImOUTunZzmAvYgqD914n7JdmmXHJVE1z3NUSxtulOTMDHwYIv6wizf6QuJZ6unphtKks7fanMBb3LKB/vQyD8SNPgHwX0S4jMUNMEqQDymOWf8AVlhh+N4j7R+jSupZbTbS50tRdjKZiyqNSxRlBIHheE2HDF8R45ZrJ4GmYO6SxbSwJZUuLco7P6KqGulU0yViSuLTPVCa6zm7soMy5gzcOa+hPM8odLJKKu18AVFM+bpsyPCNHutUCY4GgDuAOgDEAfdEIME5bg0OKRoYy2hNSPDOU0W4ZUT5oWgvPGRDmjIr1kfs2IpbwQrwCjRMrxz9Hu2EFoJmtwL5iAM0GObovmIfCIuTN16nMxtpe1+XOA76H3QyrJ35RCbakj+A/wA84WoLgw2Ud9hcZbbkN4b4K4zN07ttDry3hPMQqdf862hlgw43/RN8IzEqkBk3iMabDUeWjD2spzAHvL3LWJlmzDa11uNvdHKpnl8UolbhSShMxAddGZdVIN94iwyvusuU6my8SkgsNzcixDJz9k8oamaLB1vdnU5i2VvZO0878hkddxGyOcpxk0wM4u+VS65iG4XUBWsrEtlmjXXQG/S8WLsHPBWbc8x7XvNrjzhHXU5Lqy+2V0UqJMws1wDpwOMx3HLSGnYeYCs3MtjmG2nLptDIW5GpaXB0hN2mf1mW7GxY2LrNUBrWyEbDTaErQXPpizOykGzNcXFxY9IEmMRoeg38oB8lWKox0o0T8YZy2290Kza3v5wcjbQeN0FNWA1TanzjxLfSMqTqfOI5Zhb5DXB0bCp/zUjwjn2J+2YvGG/zY+UUrEV4jD868JL0/cwCOsf6PY+d1P8AZ1/xBHKVjtfoBwiYO/q2UiW6rKlk6ZyGLOw6gcIv1v0iLIqgyxcnmhwiVU9qqvvlDLKlrPVSLgzFlUyKSOdjMLeYEJPSz26xCTiE2mlT3p5UvIECAIzhkVi5ci5uSRobadbwjxrtdMk4zUV9Gyn1rKt+JJstVWWQbbq2QEEeBi0T/TdmAY4ZKM0Dhdp2YKeoHdXt4A++EShJU6CTLZ3k9uzM1qszDONHPLmbfOblypa+vs5fdaOX+hPGPk+KS0JstQjST0ze3LP6yW/vQRWelyqn0lRS1EqW5nh17wEyxLVwBlWWAbga7tfXeKDR1LSpiTZejy3WYp6MjBl/ECApm7PqCk7LLLxeoxEgBXppaA/1lyJreFklStfzjHC3npi2OAzCe6n1QUakXkpwqoPK6IP1ofY/6aJ9TTzadKVJRmoUMwTXcqrCzZRlGpBIBvpeOa0k9pbpMlsVdGV0YbqykFSPIgRuCNM7n6Ze0tTh4pqehb5PJZG4kVB7BCrLQkWUAG+mu0M/QliFVUU06bVzJswGaBKeaWN1CDNkJ3F+kVGT6bmaUEqsPlznFrt3uRGI+l3bS2y/eYEpfTXVrOeY8iU0oqFSQrGWJdj7WexLEjQ8tBYDW56W4VRlqzm1f+VmfpH/AGzA4j3PmZmZvrMWt0zEm34x4EHe5oLpjDOS0KacwyktFeNipILvGRHeMh+oVpEAMSK0QiPQMeYiyyYNBKzdB5iAgYnltt5w+ID3DsVN3J6k/GB5Q4XYcsv4kwVi4tkP1lJ/63H7o8UkomRPYbKZNz0zMwHwhzXiFp+FA8ziA5AkeOl7Xv4EwzkSBKnMG1Hci9tL5kB0MJWYgG2mx946RYcSnjv3Uix7mTryN5EvU9DruI3BqwMifAArpkQCZz0JuCu51G6nxU2MTS5jKRlY3Ni1rHNYW+y4vfx0gCkpWz2yB+H2Sbb2AII8TvBcqnIv3N25tJcagCxv0I1Go1gBcor1C1rXzC6pkUi0srdF1sWZDqmmukW3sxTS8sxk4QSuuYOpOUbNuP72sUaXPDWAOUjkSAd9lc/AxbuxbMgmZWPtcS2AN8uzLseUMx8iMsXFbbFQxSjmS3YsjAEkhrGxB21iJaw6BwGAGlwLgWtvvDsYujO6taUczci8pr6WeX9HnqOphfXUee8xJRlpoLrmeWW5kE6qLa6wDXoOjkvbIq94EktGXRsrdG2PkfuicBhY20PPlHmvwedJ9tLruHXjQjkQwjylSymwOnTcRi2Gp6lcHYHUnU+ceJYgydMRr5hY+ERJTc1N4HzCU1W+xeMOHzY+UUXEW4zHQMPX5qb9I59iXtmH5+0n6fuYOq3i/Yh6SK2dSJSXSUoliXMmSxleaoFraaSwRuFGvgNIoCNDBDpEyipcldgUyIzE03eIWEZJGHm0ZaNxkJUQmzzaNiNxkZp3MsyNmNRuC8gfM8mNCNxoQsMmlGGEloXIYNkmKYC2GAxkRgxkOsGhLGxGoyPOiPPQiaWYyMimAI5x4cFMesgk/wD3zY9YXMAoq9epo7e6c38YyMhvLF8R+f7iS/v8+fgYtHaGjvOmzE5SJBZenqJQuvUC676684yMjIgZm40197ordJPKMGG4+G9vKGs9kdZbAlSScrDSxFr3A24idRGoyMj6BzjZ4qHzMFqAARvMUXJHIsBo2vPeLN2acyOGZxK9mVvAgajmI3GQzF3EmXtivJ/3sV6rQO7kgtbnexXflaxiNZ02Qby3umlxc5T0zKfGNRkA+WbvfS90e5OMsCxUlcxHB7SbWN1P3wZVyZTsc47uZvdRdG93KNxkai75By41CScdv4oR1FE4Be3DfqPhA8maQdIyMgXsyjDN5IvUdJwp70pv0ig4nLBcxuMijN2k+FVN0Ad3rBijSMjIniWp7AcwxGYyMgZGzUbvGRkAjbNRuMjI2jTMjUZGRpmkajQjIyFDD2sFyTGRkUQACQY1GRkNNH//2Q==",
+        progress: 80
+      },
+      {
+        id: 6,
+        title: "Advanced Java Script",
+        instructor: "Emily Carter",
+        price: 269,
+        isFree: false,
+        level: "Advanced",
+        category: "Tech",
+        rating: 4.6,
+        video: "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTA1xjV9QsWIdWSwKxAW1ymgeLBekz0fP4lg&s",
+        progress: 80
+      },
+      {
+        id: 8,
+        title: "Basic Java Course",
+        instructor: "Emily Carter",
+        price: 269,
+        isFree: false,
+        level: "Beginner",
+        category: "Tech",
+        rating: 4.6,
+        video: "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4",
+        image: "data:image/jpeg;base64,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",
+        progress: 80
+      },
+      {
+        id: 9,
+        title: "Advanced Python ",
+        instructor: "John Doe",
+        price: 0,
+        isFree: true,
+        level: "Advanced",
+        category: "Tech",
+        rating: 4.8,
+        video: "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4",
+        image: "https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=400&q=80",
+        progress: 60
+      },
+    ];
+
+    // State
+    let searchQuery = "";
+    let selectedCategory = "";
+    let selectedLevel = "";
+    let pricingFilter = ["Free", "Paid"];
+    let enrolledCourseIds = JSON.parse(localStorage.getItem("enrolledCourses") || "[]");
+    let user = JSON.parse(localStorage.getItem("edulearnUser") || "null");
+
+    // Helpers
+    function renderStars(rating) {
+      let s = `<span class="star-rating">`;
+      for(let i=1;i<=5;i++){
+        s += i<= Math.floor(rating)?'★':'☆';
+      }
+      s+="</span>";
+      return s;
+    }
+    function renderPrice(c) {
+      if (c.isFree) return `<span class="course-price">Free</span>`;
+      return `<span class="course-price">₹${c.price}</span>`;
+    }
+    function renderProgress(progress){
+      return `<div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width:${progress}%;"></div>
+      </div>
+      <span class="progress-bar-text">Progress: ${progress}%</span>`;
+    }
+    function updateCartCount() {
+      document.getElementById('cartCount').textContent = enrolledCourseIds.length;
+    }
+    function setNavUser() {
+      const navUser = document.getElementById('navUser');
+      const btn = document.getElementById('loginBtn');
+      if (user) {
+        navUser.innerHTML = `<span class="user-name">👤 ${user.name}</span>`;
+        btn.textContent = "Logout";
+      } else {
+        navUser.textContent = "";
+        btn.textContent = "Login/Register";
+      }
+    }
+    function showModal(html) {
+      document.getElementById('modalCard').innerHTML = html;
+      document.getElementById('modalBg').classList.add("active");
+    }
+    function closeModal() {
+      document.getElementById('modalBg').classList.remove("active");
+    }
+
+    // Render
+    function renderCoursesList() {
+      // Filtering
+      let filtered = courses.filter(course => {
+        const matchTitle = course.title.toLowerCase().includes(searchQuery);
+        const matchCat = !selectedCategory || course.category === selectedCategory;
+        const matchLvl = !selectedLevel || course.level === selectedLevel;
+        const matchPricing = (course.isFree && pricingFilter.includes("Free")) || (!course.isFree && pricingFilter.includes("Paid"));
+        return matchTitle && matchCat && matchLvl && matchPricing;
+      });
+      const container = document.getElementById('coursesList');
+      container.innerHTML = "";
+      if (!filtered.length) {container.innerHTML = `<p>No courses found.</p>`; return;}
+      filtered.forEach(course => {
+        container.innerHTML += `
+        <div class="course-card">
+          <div class="video-thumb-wrap">
+            <img src="${course.image}" class="video-thumb" alt="course video"/>
+            <button class="video-play-btn" data-video="${course.video}" data-title="${course.title}" title="Play video">&#9658;</button>
+          </div>
+          <div class="course-title">${course.title}</div>
+          <div class="course-instructor">${course.instructor}</div>
+          <div class="course-meta">
+            ${renderPrice(course)}
+            ${renderStars(course.rating)}
+          </div>
+          ${renderProgress(course.progress)}
+          <button class="btn enroll-btn" data-courseid="${course.id}">
+            ${enrolledCourseIds.includes(course.id) ? "Enrolled" : "Enroll Now"}
+          </button>
+        </div>`;
+      });
+    }
+
+    // Controls
+    document.getElementById('searchInput').addEventListener('input', (e)=>{
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderCoursesList();
+    });
+    document.getElementById('categorySelect').addEventListener('change', e=>{
+      selectedCategory = e.target.value;
+      renderCoursesList();
+    });
+    document.getElementById('levelSelect').addEventListener('change',e=>{
+      selectedLevel = e.target.value;
+      renderCoursesList();
+    });
+    document.querySelectorAll('.pricingFilter').forEach(cb=>
+      cb.addEventListener('change', ()=>{
+        pricingFilter = Array.from(document.querySelectorAll('.pricingFilter')).filter(x=>x.checked).map(x=>x.value);
+        renderCoursesList();
+    }));
+    // Enroll
+    document.getElementById('coursesList').addEventListener('click',function(e){
+      // Enroll button
+      if(e.target.classList.contains('enroll-btn')){
+        const courseId = parseInt(e.target.dataset.courseid);
+        if (!user) {
+          showLoginModal('Please login before enrolling!');
+          return;
+        }
+        if (!enrolledCourseIds.includes(courseId)) {
+          enrolledCourseIds.push(courseId);
+          localStorage.setItem("enrolledCourses", JSON.stringify(enrolledCourseIds));
+          updateCartCount();
+          renderCoursesList();
+          showModal(`<button class="close-modal" onclick="closeModal()">&times;</button>
+          <h3>Enrolled in Course!</h3>
+          <p>You have successfully enrolled in this course.<br>User: <b>${user.name}</b> (${user.email})</p>
+          <button class="btn" onclick="closeModal()">OK</button>
+          `);
+        }
+      }
+      // Play video modal
+      if(e.target.classList.contains('video-play-btn')){
+        const vsrc = e.target.dataset.video;
+        const ctitle = e.target.dataset.title;
+        showModal(`
+        <button class="close-modal" onclick="closeModal()">&times;</button>
+        <h3>${ctitle}</h3>
+        <video width="340" height="210" controls autoplay style="border-radius:7px;max-width:95vw;">
+          <source src="${vsrc}" type="video/mp4">
+          Sorry, your browser doesn't support embedded videos.
+        </video>`);
+      }
+    });  
+    
+
+    // Login/Register Modal logic
+    function showLoginModal(msg="") {
+      showModal(`
+        <button class="close-modal" onclick="closeModal()">&times;</button>
+        <h3>Login/Register</h3>
+        <form id="loginForm" autocomplete="off">
+          <label>Name<br><input type="text" required name="uname" maxlength="32"></label><br>
+          <label>Email<br><input type="email" required name="uemail" maxlength="36"></label><br>
+          <button class="btn" type="submit">Login/Register</button>
+        </form>
+        ${msg?`<div style="color:#e53935;">${msg}</div>`:""}
+      `);
+      setTimeout(()=>{ // focus first field
+        const nf=document.querySelector('#loginForm input[name="uname"]');
+        if(nf) nf.focus();
+      },100);
+      // submit logic
+      document.getElementById('loginForm').onsubmit=function(ev){
+        ev.preventDefault();
+        user = {name: this.uname.value, email: this.uemail.value};
+        localStorage.setItem("edulearnUser", JSON.stringify(user));
+        setNavUser(); closeModal();
+      }
+    }
+    document.getElementById('loginBtn').onclick = function(){
+      if (user) {
+        // Do logout
+        if(confirm("Logout from EduLearn?")){
+          user=null;
+          localStorage.removeItem('edulearnUser');
+          setNavUser();
+        }
+      } else showLoginModal();
+    };
+
+    // Modal BG events
+    document.getElementById('modalBg').addEventListener('click',function(e){
+      if(e.target===this) closeModal(); // Only close if bg clicked, not child
+    });
+    // Dark Mode
+    const darkBtn = document.getElementById('darkModeBtn');
+    function syncDarkMode(){
+      const isDark = localStorage.getItem('darkMode') === "1";
+      if(isDark){
+        document.body.classList.add('dark'); darkBtn.classList.add('active'); darkBtn.innerText="☀️";
+      }
+      else {document.body.classList.remove('dark'); darkBtn.classList.remove('active'); darkBtn.innerText="🌙";}
+    }
+    darkBtn.addEventListener('click', ()=>{
+      const isDark = document.body.classList.toggle('dark');
+      localStorage.setItem('darkMode', isDark?"1":"0");
+      syncDarkMode();
+    });
+    // On load
+    function init(){
+      syncDarkMode();
+      setNavUser();
+      updateCartCount();
+      renderCoursesList();
+    }
+    window.closeModal=closeModal; // Make global for modal buttons
+    init();
+    // ... (existing code above unchanged)
+
+document.querySelector('.cart').addEventListener('click', function() {
+  if (!user) {
+    showLoginModal('Login to view enrolled courses!');
+    return;
+  }
+  // Show enrolled courses in a modal
+  let modalHtml = `
+    <button class="close-modal" onclick="closeModal()">&times;</button>
+    <h3>Your Enrolled Courses</h3>
+  `;
+  if (!enrolledCourseIds.length) {
+    modalHtml += `<p>You have not enrolled in any courses yet.</p>`;
+  } else {
+    modalHtml += enrolledCourseIds.map(cid => {
+      const c = courses.find(x => x.id === cid);
+      if (!c) return "";
+      return `
+        <div style="border-bottom:1px solid #eee;padding:1em 0;">
+          <b>${c.title}</b> <br>
+          <i>by ${c.instructor}</i> <br>
+          ${renderPrice(c)} <br>
+          <button class="btn enrolled-cart-action" 
+                  data-courseid="${c.id}" 
+                  data-isfree="${c.isFree ? '1' : '0'}"
+                  style="margin-top:8px;">
+            ${c.isFree ? 'Start' : 'Pay Now'}
+          </button>
+        </div>`;
+    }).join('');
+  }
+  showModal(modalHtml);
+});
+
+document.getElementById('modalCard').addEventListener('click', function(e) {
+  if (e.target.classList.contains('enrolled-cart-action')) {
+    const courseId = parseInt(e.target.dataset.courseid);
+    const isFree = e.target.dataset.isfree === "1";
+    const c = courses.find(x => x.id === courseId);
+    if (!c) return;
+    if (isFree) {
+      showModal(`
+        <button class="close-modal" onclick="closeModal()">&times;</button>
+        <h3>Course Started!</h3>
+        <p>You are enrolled & can start learning <b>${c.title}</b>.</p>
+        <button class="btn" onclick="closeModal()">OK</button>
+      `);
+    } else {
+      // Paid, show payment modal (simulated)
+      showModal(`
+        <button class="close-modal" onclick="closeModal()">&times;</button>
+        <h3>Payment</h3>
+        <p>Pay for <b>${c.title}</b>. Fee: <b>₹${c.price}</b></p>
+        <form id="paymentForm">
+          <label>Card Number<br>
+            <input type="text" maxlength="16" required pattern="\\d{12,16}" placeholder="XXXX XXXX XXXX XXXX"></label><br>
+          <label>Name on Card<br>
+            <input type="text" maxlength="32" required></label><br>
+          <button class="btn" type="submit">Pay Now</button>
+        </form>
+      `);
+      setTimeout(() => {
+        const pf = document.getElementById('paymentForm');
+        if (pf) pf.onsubmit = function(ev) {
+          ev.preventDefault();
+          showModal(`
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+            <h3>Payment Successful!</h3>
+            <p>Your payment for <b>${c.title}</b> is completed.<br>Thank you, <b>${user.name}</b>.</p>
+            <button class="btn" onclick="closeModal()">OK</button>
+          `);
+        }
+      }, 150);
+    }
+  }
+});
+document.addEventListener('click', (e) => {
+    const videoModal = document.getElementById('video-modal');
+    const videoPlayer = document.getElementById('course-video');
+    const enrollModal = document.getElementById('enroll-modal');
+    
+    // --- Video Preview Button Click ---
+    if (e.target.classList.contains('video-btn')) {
+        const videoUrl = e.target.getAttribute('data-video');
+        
+        // 1. Set the new video source
+        videoPlayer.src = videoUrl;
+        
+        // 2. Load the new video source
+        videoPlayer.load();
+        
+        // 3. Display the modal
+        videoModal.style.display = 'flex';
+        
+        // 4. Play the video
+        videoPlayer.play();
+    }
+    
+    // --- Enroll Button Click ---
+    if (e.target.classList.contains('enroll-btn')) {
+        enrollModal.style.display = 'flex';
+        const courseId = e.target.getAttribute('data-id');
+        localStorage.setItem('selectedCourseId', courseId);
+    }
+
+    // --- Close Button Click ---
+    if (e.target.classList.contains('close-btn')) {
+        // Hide both modals
+        videoModal.style.display = 'none';
+        enrollModal.style.display = 'none';
+        
+        // Pause and reset the video when closing the modal
+        videoPlayer.pause();
+        videoPlayer.currentTime = 0;
+    }
+});
+// ... (rest of your code unchanged)
+document.addEventListener('click', function(e) {
+    // ... (Enroll button logic is unchanged)
+    
+    // Play video modal
+    if(e.target.classList.contains('video-play-btn')){
+        const vsrc = e.target.dataset.video;
+        const ctitle = e.target.dataset.title;
+        
+        // Use a more structured way to show video modal
+        const videoModalHTML = `
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+            <h3>${ctitle}</h3>
+            <video width="340" height="210" controls autoplay muted style="border-radius:7px;max-width:95vw;">
+              <source src="${vsrc}" type="video/mp4">
+              Sorry, your browser doesn't support embedded videos.
+            </video>`;
+            
+        showModal(videoModalHTML);
+    }
+    
+    // ... (rest of your click handlers are unchanged)
+});
+  </script>
+</body>
+</html>

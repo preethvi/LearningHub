@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+         :root {
+      --bg: #fff;
+      --card-bg: #f9f9f9;
+      --nav-bg: #f1f1f1;
+      --primary: #4267b2;
+      --accent: #ffab00;
+      --grey: #bbb;
+    }
+    body.dark {
+      --bg: #191c24;
+      --nav-bg: #252830;
+      --card-bg: #23262e;
+      --primary: #64a5fa;
+      --accent: #ffc857;
+      --grey: #444a58;
+      color: #eee;
+    }
+    body {background:var(--bg);color:#222;transition:background .3s;}
+    body.dark {color:#eee;}
+    nav {
+      position: sticky; top: 0;
+      background: var(--nav-bg); display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.5rem; height: 64px; z-index:99; border-bottom:1px solid #e0e0e0; width: 97%;
+    }
+    .logo { font-weight: 900; font-size:2.75em; color:var(--primary); color: #ffcc00;}
+    .search-bar {flex:1;margin:0 1.2rem;}
+    .search-bar input {
+      width: 100%; padding: .6em .9em; border-radius: 7px; border:1px solid var(--grey);outline: none;
+      font-size: 1em; 
+    }
+    .dropdown select {padding:.5em; border-radius:4px; border:1px solid var(--grey);font-size:1em;}
+    .nav-actions {display:flex;align-items:center;gap:1.1em;}
+    .btn {background:var(--primary);color:#fff;border:none;padding:.45em 1.1em;border-radius:20px; font-size:1em;cursor:pointer;transition: background .2s;}
+    .btn:active {background:#274e91;}
+    .user-name {font-weight: bold; color: var(--primary);}
+    .cart {position:relative; cursor:pointer;font-size:1.35em;}
+    .cart-count {position:absolute;top:-8px;right:-10px; background:#e53935;color:#fff;border-radius:50%;padding:.1em .55em;font-size:.85em;}
+    .dark-mode-toggle {
+      background: none; border: 1.5px solid var(--primary);
+      color: var(--primary); border-radius:50%; font-size:1.15em; padding: .42em .5em; cursor:pointer;}
+    .dark-mode-toggle.active { background: var(--primary); color: #fff;}
+    .container {display:flex;gap:2.2rem;max-width:1250px;margin:2rem auto 0;}
+    .filters {
+      min-width: 240px; background: var(--card-bg);
+      border-radius: 14px; padding: 1.3rem 1.2rem; box-shadow: 0 2px 12px #c2c2c233;
+      font-size: 1.07em; height: fit-content; margin-top: 14px; height: 260vh; width: 20%; background-color: #457b9d;
+    }
+    .filters h3 { margin:0 0 0.6em 0; font-size:1.13em; color:var(--primary);color:#ffcc00;}
+    .filter-group+ .filter-group { margin-top:1.2em;color:#ffff}
+    .filter-label { font-weight: 550; color:var(--primary);color: #ffff;}
+    .filters select, .filters .pricing-group label {
+      display:block; margin:.5em 0 .5em 0;
+    }
+    .filters select {
+      padding:.5em .6em; border-radius:7px; width:100%;
+      outline:none; border:1px solid var(--grey);}
+    .pricing-group {display:flex; gap:1.3em;}
+    .pricing-group label {font-weight: normal;}
+    .filters {box-shadow:0 2px 14px #0001;}
+    .why-learn-card {
+      /* Offer section styles */
+      margin-bottom:2em;
+      background:linear-gradient(95deg, var(--primary) 80%, var(--accent) 110%);
+      color: #fff;
+      border-radius: 15px;
+      padding: 2em 2.2em 1.3em 2em;
+      box-shadow: 0 2px 20px #4267b23c, 0 3px 30px #2222;
+      position:relative;
+    }
+    .why-learn-card h2 {
+      margin-top:0; font-size:1.7em; color:#fff; letter-spacing:-1px; margin-bottom: .3em;
+      text-shadow: 0 2px 12px #0002;
+    }
+    .why-learn-list {
+      list-style:none;padding-left:0;margin:0;display: flex; flex-wrap: wrap; gap:1.7em 2em;
+    }
+    .why-learn-list li {
+      font-size:1.11em;
+      position:relative;
+      padding-left:1.5em;
+      margin-bottom:.7em;
+      flex:1 0 250px;
+      min-width:180px;
+      font-weight:500;
+    }
+    .why-learn-list li:before {
+      content:"✔️";
+      position:absolute;left:0;top:0;
+      font-size:1em;
+      margin-right:.6em;
+    }
+    .why-learn-badge {
+      background: rgba(255,255,255,0.23); 
+      color: #fff; 
+      font-weight: bold;
+      border-radius: 1em;
+      padding: .23em .95em;
+      display:inline-block;
+      position: absolute; top:1em; right:1.5em;
+      letter-spacing: .5px;
+      box-shadow: 0 3px 14px #0002;
+    }
+    .courses-list {
+      width:100%;
+      display:grid;gap:1.5rem;
+      grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
+    }
+    .course-card {
+      background:var(--card-bg); border-radius:13px; box-shadow:0 2px 10px #0001;
+      padding: 1em 1em 1.3em 1em; display:flex; flex-direction:column; gap:1em; min-height:400px;
+      position:relative; overflow: hidden; transition:box-shadow .22s;
+    }
+    .course-card:hover {box-shadow:0 7px 32px #4267b212;}
+    .video-thumb-wrap {position:relative;}
+    .video-thumb {width:100%; height:170px;object-fit:cover; border-radius:7px;}
+    .video-play-btn {
+      position: absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+      font-size:2.4em;color:#fff;background:rgba(55,55,55,0.44);padding:.17em .28em;border-radius:50%;border:none;cursor:pointer;transition:background 0.17s;
+    }
+    .video-play-btn:hover {background:rgba(66,103,178,0.9);}
+    .course-title {
+      font-weight: bold; font-size:1.13em; margin:0.14em 0 0.1em 0;
+      color: var(--primary);
+    }
+    .course-instructor {font-size:.98em; color: #888;}
+    .course-meta {display:flex;align-items:center;justify-content:space-between;}
+    .star-rating {color:var(--accent);letter-spacing:-2px;font-size:1.12em;}
+    .course-price {font-weight:600; color: var(--primary);}
+    .progress-bar-bg {
+      background: #dadada; border-radius: 1em;
+      height: .85em; width: 100%; margin-top: .71em;
+    }
+    .progress-bar-fill {
+      background: var(--primary); height: 100%; border-radius: 1em; transition:width .3s;
+    }
+    .progress-bar-text {font-size: .9em; color: #888;}
+    .enroll-btn {margin-top:auto;}
+    .modal-bg {
+      position:fixed; left:0; top:0; width:100vw;height:100vh;z-index:5000; background:rgba(20,24,33,0.7);
+      display:flex;align-items:center;justify-content:center;display:none;
+    }
+    .modal-bg.active {display:flex;}
+    .modal-card {
+      background:var(--card-bg);
+      border-radius:10px;
+      box-shadow:0 4px 30px #2227;
+      padding:2em; min-width:310px;min-height:110px; 
+      display:flex;flex-direction:column;gap:1em;position:relative;
+      max-width:97vw;
+    }
+    .modal-card input {padding:.5em; font-size:1em;border-radius:6px;border:1.1px solid var(--grey);width:95%;}
+    .close-modal {position:absolute; top:8px; right:13px; font-size:1.25em; color:var(--primary);background:none;border:none;cursor:pointer;}
+    @media (max-width:1150px) {
+      .why-learn-list {flex-direction:column;gap:.8em;}
+      .why-learn-list li {min-width:0;}
+    }
+    @media (max-width:860px) {
+      .container {flex-direction:column;gap:.9rem;}
+      .filters {min-width:unset;width:94vw;margin:0 auto .8em auto;}
+    }
+    @media (max-width:600px) {
+      nav {flex-direction:column; gap:.7em;height:auto;}
+      .search-bar {margin:.4em 0; width:100%;}
+      .container {padding:0 .2em; gap:.7em;}
+      .filters {padding:.8em .51em;}
+      .courses-list {gap:.9em;}
+      .course-card {padding:.9em .7em 1em .7em;}
+      .video-thumb {height:130px;}
+      .why-learn-card {padding:1.1em .7em .7em 1em;}
+    }
+    nav{
+        
+        padding: 20px;
+        background-color: #1d3557;
+        color: #ffffff;
+       
+    }
+    #categorySelect{
+        margin-left: 15px;
+        margin-right: 10px;
+    }
+        
+.hero {
+  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://source.unsplash.com/1600x900/?education,online') center/cover no-repeat;
+  color: #ffcc00;
+  padding: 100px 20px;
+  text-align: center;
+  background-color: #4d7cda;
+}
+
+.hero h1 {
+  font-size: 3rem;
+  margin-bottom: 20px;
+}
+
+.hero p {
+  font-size: 1.2rem;
+  margin-bottom: 30px;
+}
+
+.cta-button {
+  background-color: #ff6f61;
+  color: #fff;
+  padding: 15px 30px;
+  text-decoration: none;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+.cta-button:hover {
+  background-color: #ff3b2e;
+}
+.faq {
+  padding: 60px 20px;
+  background-color: #fff;
+}
+
+.faq h2 {
+  text-align: center;
+  font-size: 2.5rem;
+  margin-bottom: 40px;
+}
+
+.faq-item {
+  max-width: 800px;
+  margin: 0 auto 20px auto;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 10px;
+}
+
+.faq-item input {
+  display: none;
+}
+
+.faq-item label {
+  display: block;
+  font-weight: bold;
+  cursor: pointer;
+  position: relative;
+  padding: 10px 0;
+}
+
+.faq-item label::after {
+  content: '+';
+  position: absolute;
+  right: 0;
+  font-size: 1.5rem;
+  transition: transform 0.3s ease;
+}
+
+.faq-item input:checked + label::after {
+  transform: rotate(45deg);
+}
+
+.faq-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.faq-item input:checked ~ .faq-content {
+  max-height: 200px;
+  padding-top: 10px;
+}
+
+@media (max-width: 768px) {
+  .course-cards {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+/* --- About Us Section with Image --- */
+.about-us-section {
+    padding: 6rem 2rem;
+    background-color: var(--background-color);
+    color: var(--text-color);
+}
+
+.about-us-content-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap; /* Allows wrapping on smaller screens */
+    align-items: center;
+    gap: 4rem; /* Spacing between text and image */
+}
+
+.about-us-text-container {
+    flex: 1 1 50%; /* Allows this container to grow and shrink */
+}
+
+.section-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 1.5rem;
+}
+
+.about-us-text-container p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    margin-bottom: 1.5rem;
+    font-weight: bold;
+}
+
+.about-us-image-container {
+    flex: 1 1 40%;
+    text-align: center; /* Centers image on small screens */
+}
+
+.about-us-image-container img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Dark Mode compatibility --- */
+body.dark-mode .about-us-image-container img {
+    box-shadow: 0 8px 16px rgba(255, 255, 255, 0.05);
+}
+
+/* --- Responsive Design --- */
+@media (max-width: 992px) {
+    .about-us-content-wrapper {
+        flex-direction: column; /* Stacks text and image vertically */
+        text-align: center;
+        gap: 2rem;
+    }
+}
+/* --- Dark Mode adjustments for Elegant About Us --- */
+body.dark-mode .about-us-elegant {
+    background: #2b2b2b;
+    background: linear-gradient(135deg, #2b2b2b 0%, #1e1e1e 100%);
+}
+
+body.dark-mode .about-us-title {
+    color: var(--primary-color);
+}
+
+body.dark-mode .about-us-subtitle {
+    color: var(--secondary-color);
+}
+
+body.dark-mode .about-us-text {
+    background-color: var(--surface-color);
+    box-shadow: 0 10px 30px rgba(255, 255, 255, 0.05);
+}
+
+/* --- Responsive Design --- */
+@media (max-width: 768px) {
+    .about-us-elegant {
+        padding: 4rem 1rem;
+    }
+
+    .about-us-title {
+        font-size: 2.5rem;
+    }
+    
+    .about-us-subtitle {
+        font-size: 1.2rem;
+    }
+
+    .about-us-text {
+        padding: 2rem 1.5rem;
+    }
+}
+
+/* --- Grand Footer Styles --- */
+.grand-footer {
+    background-color: #1d3557;
+    color: #f4f4f4;
+    padding: 4rem 2rem 1rem;
+}
+
+.grand-footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    border-bottom: 1px solid #333;
+    padding-bottom: 2rem;
+}
+
+.footer-column {
+    margin-bottom: 1rem;
+}
+
+.footer-logo {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+}
+
+.footer-column h4 {
+    font-size: 1.2rem;
+    margin-bottom: 1.5rem;
+    color: var(--primary-color);
+}
+
+.footer-column ul {
+    list-style: none;
+}
+
+.footer-column li a {
+    color: #ccc;
+    line-height: 2;
+    transition: color 0.3s;
+}
+
+.footer-column li a:hover {
+    color: var(--primary-color);
+}
+
+.social-icons a {
+    color: #fff;
+    margin-right: 1rem;
+    font-size: 1.2rem;
+    transition: color 0.3s;
+}
+
+.social-icons a:hover {
+    color: var(--primary-color);
+}
+
+.footer-newsletter input {
+    width: 100%;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    border: none;
+    border-radius: 5px;
+    background-color: #333;
+    color: #fff;
+}
+
+.footer-newsletter button {
+    width: 100%;
+    padding: 0.75rem;
+    border: none;
+    border-radius: 5px;
+    background-color: var(--primary-color);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.footer-newsletter button:hover {
+    background-color: #0056b3;
+}
+
+.footer-bottom {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+    padding-top: 1rem;
+    font-size: 0.9rem;
+    color: #999;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.footer-bottom p {
+    margin: 0.5rem 0;
+}
+
+.footer-bottom a {
+    color: #999;
+}
+
+/* Dark mode compatibility */
+body.dark-mode .grand-footer {
+    background-color: #121212;
+}
+
+body.dark-mode .footer-newsletter input {
+    background-color: #2c2c2c;
+}
+
+/* --- Responsive Design --- */
+@media (max-width: 768px) {
+    .grand-footer-container {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    
+    .footer-column {
+        margin-bottom: 2rem;
+    }
+
+    .social-icons {
+        margin-top: 1rem;
+    }
+
+    .footer-newsletter {
+        margin-top: 1.5rem;
+    }
+}
+/* --- Experts Section --- */
+.experts-section {
+    padding: 6rem 2rem;
+    background-color: var(--surface-color);
+    text-align: center;
+    
+}
+
+.experts-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.experts-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 3rem;
+}
+
+.experts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    
+}
+
+.expert-card {
+    background-color: var(--background-color);
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);border: 1px solid gray;
+}
+
+.expert-img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid var(--primary-color);
+    margin-bottom: 1.5rem;
+}
+
+.expert-name {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.expert-role {
+    font-size: 1rem;
+    color: var(--secondary-color);
+    margin-bottom: 1rem;
+}
+
+.expert-bio {
+    font-size: 0.95rem;
+    color: var(--text-color);
+}
+
+/* --- Dark Mode adjustments --- */
+body.dark-mode .expert-card {
+    background-color: #2c2c2c;
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.05);
+}
+
+/* --- Responsive Design --- */
+@media (max-width: 768px) {
+    .experts-title {
+        font-size: 2rem;
+    }
+}
+/* --- Grand Banner Section --- */
+.grand-banner {
+    width: 100%;
+    height: 80vh; /* Adjust height as needed */
+    background: url('img/bg.jpg') no-repeat center center/cover;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+/* Dark overlay for text readability */
+.grand-banner::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1;
+}
+
+.banner-content {
+    position: relative;
+    z-index: 2;
+    color: #fff;
+    max-width: 800px;
+    padding: 2rem;
+}
+
+.banner-title {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+}
+
+.banner-subtitle {
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.banner-cta {
+    display: inline-block;
+    padding: 1rem 2.5rem;
+    background-color: var(--primary-color);
+    color: #fff;
+    font-weight: 600;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: background-color 0.3s ease;
+}
+
+.banner-cta:hover {
+    background-color: #0056b3;
+}
+
+/* --- Responsive Design --- */
+@media (max-width: 768px) {
+    .grand-banner {
+        height: 50vh;
+    }
+    
+    .banner-title {
+        font-size: 2.5rem;
+    }
+    
+    .banner-subtitle {
+        font-size: 1.2rem;
+    }
+    
+    .banner-cta {
+        padding: 0.75rem 2rem;
+    }
+}
+    </style>
+</head>
+<body>
+      <nav>
+    <div class="logo">LearningHub 🎓</div>
+    <div class="search-bar">
+      <!-- <input type="text" id="searchInput" placeholder="Search for courses..."/> -->
+    </div>
+    <div class="dropdown">
+      <select id="categorySelect">
+        <option value="">All Categories</option>
+        <option value="Tech">Tech</option>
+        <option value="Design">Design</option>
+        <option value="Business">Business</option>
+      </select>
+    </div>
+    <div class="nav-actions">
+      <button class="dark-mode-toggle" id="darkModeBtn">🌙</button>
+      <span id="navUser"></span>
+      <button class="btn" id="loginBtn">Login/Register</button>
+      <div class="cart" title="Cart">
+        🛒<span class="cart-count" id="cartCount">0</span>
+      </div>
+    </div>
+  </nav>
+    <!-- Hero Section -->
+  <!-- <header class="hero">
+    <div class="hero-content">
+      <h1>Elevate Your Skills Online</h1>
+      <p>Join thousands of learners and advance your career with our expert-led courses.</p>
+      <a href="sample2.html" class="cta-button">Browse Course</a>
+    </div>
+  </header> -->
+  <section class="grand-banner">
+    <div class="banner-content">
+        <h1 class="banner-title">Unlock Your Potential with Our Courses</h1>
+        <p class="banner-subtitle">From beginner to expert, we have a path for you.</p>
+        <a href="sample2.html" class="banner-cta">Discover Your Course</a>
+    </div>
+</section>
+  <!-- about -->
+  <section class="about-us-section">
+    <div class="about-us-content-wrapper">
+        <div class="about-us-text-container">
+            <h2 class="section-title">About Us</h2>
+            <p>Welcome to our online learning platform! Our mission is to provide high-quality education that is accessible to everyone, everywhere. We believe in the power of knowledge to transform lives and careers.</p>
+            <p>Our expert instructors, engaging content, and flexible learning options are designed to help you achieve your goals, whether you're looking to acquire new skills, advance in your career, or simply learn something new. We're passionate about making learning an enjoyable and effective experience.</p>
+        </div>
+        <div class="about-us-image-container">
+            <img src="img/stu-4.jpg" alt="Students learning together">
+        </div>
+    </div>
+</section>
+<!-- experts -->
+<section class="experts-section">
+    <div class="experts-container">
+        <h2 class="experts-title">Meet Our Teaching Experts</h2>
+        <div class="experts-grid">
+            <div class="expert-card">
+                <img src="img/staff-2.jpg" alt="Expert 1" class="expert-img">
+                <h3 class="expert-name">Dr. Jane Doe</h3>
+                <p class="expert-role">Lead Tech Instructor</p>
+                <p class="expert-bio">Dr. Doe is a renowned software engineer with over 15 years of experience in the industry, specializing in JavaScript and Python.</p>
+            </div>
+            <div class="expert-card">
+                <img src="img/staff-3.jpg" alt="Expert 2" class="expert-img">
+                <h3 class="expert-name">Mr. John Smith</h3>
+                <p class="expert-role">Creative Design Expert</p>
+                <p class="expert-bio">A celebrated UI/UX designer, John has worked with top brands to create intuitive and beautiful digital experiences for millions of users.</p>
+            </div>
+            <div class="expert-card">
+                <img src="img/staff-1.jpg" alt="Expert 3" class="expert-img">
+                <h3 class="expert-name">Ms. Emily Chen</h3>
+                <p class="expert-role">Digital Marketing Strategist</p>
+                <p class="expert-bio">Emily is a marketing guru with a passion for helping businesses grow their online presence and reach a wider audience.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- footer -->
+ <footer class="grand-footer">
+    <div class="grand-footer-container">
+        <div class="footer-column footer-brand">
+            <h3 class="footer-logo">🎓 LearningHub</h3>
+            <p>Empowering learners for a brighter future. Join our community and start your learning journey today.</p>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="courses.html">Courses</a></li>
+                <li><a href="community.html">Community</a></li>
+                <li><a href="#">About Us</a></li>
+                <li><a href="#">Contact Us</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h4>Categories</h4>
+            <ul>
+                <li><a href="#">Tech</a></li>
+                <li><a href="#">Design</a></li>
+                <li><a href="#">Marketing</a></li>
+                <li><a href="#">Business</a></li>
+                <li><a href="#">Health & Fitness</a></li>
+            </ul>
+        </div>
+        <div class="footer-column footer-newsletter">
+            <h4>Stay Updated</h4>
+            <p>Subscribe to our newsletter for the latest courses and news.</p>
+            <form action="#">
+                <input type="email" placeholder="Your email address" required>
+                <button type="submit">Subscribe</button>
+            </form>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2025 LearningHub. All rights reserved.</p>
+        <p>
+            <a href="#">Terms of Service</a> | 
+            <a href="#">Privacy Policy</a>
+        </p>
+    </div>
+</footer>
+<script>
+    // Dark Mode
+    const darkBtn = document.getElementById('darkModeBtn');
+    function syncDarkMode(){
+      const isDark = localStorage.getItem('darkMode') === "1";
+      if(isDark){
+        document.body.classList.add('dark'); darkBtn.classList.add('active'); darkBtn.innerText="☀️";
+      }
+      else {document.body.classList.remove('dark'); darkBtn.classList.remove('active'); darkBtn.innerText="🌙";}
+    }
+    darkBtn.addEventListener('click', ()=>{
+      const isDark = document.body.classList.toggle('dark');
+      localStorage.setItem('darkMode', isDark?"1":"0");
+      syncDarkMode();
+    });
+</script>
+</body>
+</html>
